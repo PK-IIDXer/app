@@ -1,0 +1,97 @@
+---
+description: |
+  ## Project Rules (Cursor)
+
+  - プロジェクト種別: Python (Django)
+  - OS/シェル: Windows 10 / PowerShell
+  - ルート: `D:\work\tree_step\app`
+  - エントリポイント: `manage.py`
+  - 主要ディレクトリ: `api/`
+  - 依存定義: `requirements.txt`
+  - DB: `db.sqlite3` (開発用)
+
+  ### 実行ポリシー
+  - 常に PowerShell コマンドを使用する。
+  - ルートに `cd` してから実行する: `cd D:\work\tree_step\app`
+  - 対話プロンプトは使わず、非対話オプションを付与する。
+  - `sudo`/WSL は使用しない (純 Windows 環境)。
+  - Windows パスとクォートに注意 (例: `"D:\\path with space\\"`)。
+
+  ### 仮想環境
+  - 既定: `.venv` をプロジェクト直下に作成・使用。
+  - 作成 (存在しない場合): `py -3 -m venv .venv`
+  - 有効化: `.\\.venv\\Scripts\\Activate.ps1`
+  - Python 実行: `.\\.venv\\Scripts\\python`
+  - pip 実行: `.\\.venv\\Scripts\\pip`
+
+  ### 依存関係
+  - アップグレード + インストール:
+    - `.\\.venv\\Scripts\\python -m pip install --upgrade pip`
+    - `.\\.venv\\Scripts\\pip install -r requirements.txt`
+  - Proxy/社内 CA が必要な場合は環境変数で指定し、ファイルに埋め込まない。
+
+  ### サーバー起動/停止
+  - 開発サーバー起動:
+    - `.\\.venv\\Scripts\\python manage.py runserver 0.0.0.0:8000`
+  - 設定モジュールを変える必要があれば `DJANGO_SETTINGS_MODULE` を `.env` で管理。
+
+  ### マイグレーション
+  - 作成: `.\\.venv\\Scripts\\python manage.py makemigrations`
+  - 適用: `.\\.venv\\Scripts\\python manage.py migrate`
+
+  ### 管理ユーザー
+  - 作成: `.\\.venv\\Scripts\\python manage.py createsuperuser`
+  - 自動化が必要なら環境変数でメール/ユーザー名を渡し、対話無しで実行できるよう管理スクリプト側を整備。
+
+  ### 静的ファイル
+  - 収集 (必要時): `.\\.venv\\Scripts\\python manage.py collectstatic --noinput`
+
+  ### テスト
+  - Django 標準:
+    - `.\\.venv\\Scripts\\python manage.py test`
+  - pytest を採用している場合 (任意):
+    - `.\\.venv\\Scripts\\python -m pytest -q`
+
+  ### Lint/Format/Type-Check (任意導入)
+  - black: `.\\.venv\\Scripts\\python -m black .`
+  - isort: `.\\.venv\\Scripts\\python -m isort .`
+  - flake8: `.\\.venv\\Scripts\\python -m flake8`
+  - mypy: `.\\.venv\\Scripts\\python -m mypy .`
+  - これらが未導入ならスキップ。導入時は `requirements.txt` に固定バージョンで追記。
+
+  ### 環境変数/秘密情報
+  - `.env` をルートに置き、`.gitignore` で除外。
+  - 例:
+    - `DJANGO_DEBUG=true`
+    - `DJANGO_SECRET_KEY=...`
+    - `DATABASE_URL=sqlite:///D:/work/tree_step/app/db.sqlite3` (または既定の SQLite を使用)
+  - コード内で `os.getenv` や `django-environ` などで参照。値は履歴に残さない。
+
+  ### Git/改行コード
+  - Windows では改行コードの差分が出やすい。Git 設定の一例:
+    - `git config core.autocrlf true`
+  - 既存ファイルの改行/インデントスタイルは厳守し、統一しない自動変換は避ける。
+
+  ### データベース
+  - 開発は SQLite 既定。ファイルは `db.sqlite3`。
+  - 共有や CI 用に別 DB を使う場合、`DATABASE_URL` で切替。
+
+  ### CI/CD (将来拡張の指針)
+  - セットアップ手順 (PowerShell ベース):
+    1) `py -3 -m venv .venv`
+    2) `.\\.venv\\Scripts\\python -m pip install --upgrade pip`
+    3) `.\\.venv\\Scripts\\pip install -r requirements.txt`
+    4) `set DJANGO_SETTINGS_MODULE=api.settings` (必要時)
+    5) `.\\.venv\\Scripts\\python manage.py migrate`
+    6) `.\\.venv\\Scripts\\python manage.py test`
+  - キャッシュキーは `requirements.txt` のハッシュを使用。
+
+  ### Cursor 実行ルール (重要)
+  - コマンド提案時は PowerShell 形式・非対話・フルパス/相対パス整合を厳守。
+  - 長時間プロセスはバックグラウンド実行可能にし、ログはパイプでファイル出力を許可。
+  - 破壊的操作 (DB 初期化/削除等) は明示の合意なしに実行しない。
+  - 依存追加/削除は必ず `requirements.txt` を更新し、`pip freeze > requirements.lock` 等のロックを検討。
+
+globs: []
+alwaysApply: true
+---
