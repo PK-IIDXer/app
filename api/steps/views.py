@@ -1,7 +1,8 @@
 from rest_framework import viewsets, permissions, filters
 from django_filters.rest_framework import DjangoFilterBackend
+from django.shortcuts import get_object_or_404
 from .models import Step
-from .serializers import StepRootListSerializer
+from .serializers import StepRootListSerializer, StepDetailListSerializer
 
 
 class StepRootListViewSet(viewsets.ReadOnlyModelViewSet):
@@ -12,14 +13,23 @@ class StepRootListViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['is_completed']
     search_fields = ['title']
-
+    
     def get_queryset(self):
         return Step.objects.filter(user=self.request.user, parent_step=None)
 
 
-# parent_step=NoneのStepデータに紐づくStepの一覧を取得するビュー
-# クエリパラメータ：is_completed
-# permission：認証済みユーザーに紐づくデータのみ
+class StepDetailListViewSet(viewsets.ReadOnlyModelViewSet):
+    """親stepのidを受け取り、再帰的に子stepを取得するビューセット"""
 
-# StepのCRUDを行うビュー
-# permission：認証済みユーザーに紐づくデータのみ
+    serializer_class = StepDetailListSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        """認証済みユーザーの親step（parent_step=None）のみを取得"""
+        return Step.objects.filter(user=self.request.user, parent_step=None)
+
+    def get_object(self):
+        """親step（parent_step=None）を取得"""
+        queryset = self.get_queryset()
+        obj = get_object_or_404(queryset, pk=self.kwargs['pk'])
+        return obj

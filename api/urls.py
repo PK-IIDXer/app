@@ -16,16 +16,23 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
 from .views import me_view
+from api.steps.views import StepRootListViewSet, StepDetailListViewSet
+
+router = DefaultRouter()
+router.register(r'steps/root', StepRootListViewSet, basename='step-root')
+router.register(r'steps/detail', StepDetailListViewSet, basename='step-detail')
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/me/", me_view, name="me"),
+    path("api/", include(router.urls)),
 ]
